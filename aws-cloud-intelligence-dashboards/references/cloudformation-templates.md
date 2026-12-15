@@ -97,9 +97,14 @@ Verified by actually deploying against a real account:
 ## Template bucket, latest URLs, and verification
 
 Deploy the **latest public templates**, the same URLs the CID documentation links to. Don't
-use version-pinned paths. Templates change between releases (new `IncludeXModule` parameters,
-new regions, changed grants), so **read and verify the template itself before every create or
-update**. Treat the parameter lists in this file as a guide.
+use version-pinned paths. This is deliberate: the templates are owned and released by the same
+CID team that owns this skill, and the documentation points to these URLs. The trade-off is
+that the template can change after this skill was reviewed, and these templates create **named
+IAM roles** (`CAPABILITY_NAMED_IAM`). So the read-only check below is **mandatory before every
+create or update, including the IAM role review with `get-template-summary`**, and the user
+confirms only after seeing its result. Templates change between releases (new `IncludeXModule`
+parameters, new regions, changed grants), so **read and verify the template itself every time**.
+Treat the parameter lists in this file as a guide.
 
 ### Latest template URLs
 
