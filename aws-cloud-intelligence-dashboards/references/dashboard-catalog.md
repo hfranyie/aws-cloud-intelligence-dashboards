@@ -204,4 +204,3 @@ All steps are read-only. Answer from live data, not from the table above.
    new.
 
 Deploying any of them is a separate, mutating step. Confirm it first (see SKILL.md).
-

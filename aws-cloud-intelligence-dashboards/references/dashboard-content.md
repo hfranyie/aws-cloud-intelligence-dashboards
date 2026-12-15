@@ -49,6 +49,7 @@ and look in the one that matches the name.
 
 In the resource file, the `dashboards:` entry with that `dashboardId` says where the sheets
 and visuals are defined:
+
 - `file:` names a separate `*-definition.yaml` in the same folder;
 - `data:` holds the definition inline;
 - `templateId:` means it is built from a QuickSight template and the repo has no definition.

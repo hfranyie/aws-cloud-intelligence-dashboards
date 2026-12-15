@@ -161,7 +161,7 @@ user which tags to use and pass the result explicitly.
   back to the latest value for any dashboard.
 - If nothing is saved, read the deployed view's SQL
   (`aws glue get-table --database-name "<db>" --name summary_view --query Table.ViewOriginalText`,
-  which is base64-encoded Presto text after the `/* Presto View: ` prefix). The names inside
+  which is base64-encoded Presto text after the `/* Presto View:` prefix). The names inside
   `MAP_FROM_ENTRIES(ARRAY[('<name>', <column>), ...])` are the current selection. `'{}'`
   means no tags.
 
