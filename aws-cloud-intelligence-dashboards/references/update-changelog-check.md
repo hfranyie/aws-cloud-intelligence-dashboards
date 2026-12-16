@@ -38,7 +38,7 @@ the deployed dashboard with the latest available one:
 2. Fetch the changelog (read-only, no AWS call):
 
    ```bash
-   curl -fsSL "https://raw.githubusercontent.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/main/changes/CHANGELOG-<file>.md"
+   curl -fsSL "https://raw.githubusercontent.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/b5cc3805c58195bd9a2ab257f86fa76394f68f47/changes/CHANGELOG-<file>.md"   # pinned commit, see "Pinned CID content" in SKILL.md
    ```
 
    Find `<file>` as described in [Find the changelog file](#find-the-changelog-file).
@@ -65,8 +65,8 @@ The short name often differs from the dashboard id (`hed`, `cod`, `tao`, `cid`, 
 the dashboard:
 
 ```bash
-R="https://raw.githubusercontent.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/main"
-for f in $(curl -fsSL "https://api.github.com/repos/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/contents/changes" | jq -r '.[].name | select(startswith("CHANGELOG-"))'); do
+R="https://raw.githubusercontent.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/b5cc3805c58195bd9a2ab257f86fa76394f68f47"   # pinned commit, see "Pinned CID content" in SKILL.md
+for f in $(curl -fsSL "https://api.github.com/repos/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/contents/changes?ref=b5cc3805c58195bd9a2ab257f86fa76394f68f47" | jq -r '.[].name | select(startswith("CHANGELOG-"))'); do
   echo "$f | $(curl -fsSL "$R/changes/$f" 2>/dev/null | grep -m1 -E '^#')"
 done
 ```

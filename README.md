@@ -37,7 +37,8 @@ to your account, and warns before destructive actions such as deleting a dashboa
 - Python 3.11+. The skill installs `cid-cmd==4.4.21` in a scratch virtual environment if it isn't already installed.
 - AWS credentials with permissions for QuickSight, Athena, Glue, S3 and CloudFormation.
 - QuickSight Enterprise Edition with SPICE capacity in the target region.
-- Outbound HTTPS to `raw.githubusercontent.com` (cid-cmd fetches its dashboard catalog from there).
+- Outbound HTTPS to `raw.githubusercontent.com` (cid-cmd fetches its dashboard catalog from there). The catalog,
+  dashboard definitions and changelogs are pinned to the commit of the cid-cmd 4.4.21 release, not read from `main`.
 
 ## Status
 

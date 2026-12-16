@@ -208,7 +208,10 @@ cid-cmd 4.4.19 added four commands that publish an Amazon Quick Agent, and the S
 on top of CID dashboards that are **already deployed**. They never deploy dashboards or the
 data layer (CUR, Data Exports, Data Collection). Agent definitions come from a second
 catalog that cid-cmd fetches from `raw.githubusercontent.com`, so the same reachability
-requirement as the dashboard catalog applies. Pass `--agent-id <id>` every time; omitting it
+requirement as the dashboard catalog applies. **This catalog is not pinned:** cid-cmd 4.4.21
+always loads it from the repository's `main` branch and has no option to change that. Before
+`create-agent` or `update-agent`, tell the user that the agent definitions come from unpinned
+upstream content, and run the command only after they confirm. Pass `--agent-id <id>` every time; omitting it
 opens a picker.
 
 - `list-agents`: lists the catalog agents with their Space, live deployment status, and
@@ -252,5 +255,5 @@ Only after **both** explicit confirmations above, and with the target profile an
 stated back to the user, the command is:
 
 ```text
-cid-cmd --profile "<profile>" --region_name "<region>" teardown
+cid-cmd --profile "<profile>" --region_name "<region>" teardown --catalog "<catalog URL>"
 ```

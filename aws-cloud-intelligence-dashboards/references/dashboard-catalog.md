@@ -152,7 +152,7 @@ All steps are read-only. Answer from live data, not from the table above.
    in the upstream catalog, plus the built-in resources. Run it from a scratch directory:
 
    ```bash
-   R="https://raw.githubusercontent.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/main"
+   R="https://raw.githubusercontent.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/b5cc3805c58195bd9a2ab257f86fa76394f68f47"   # pinned commit, see "Pinned CID content" in SKILL.md
    for f in $(curl -fsSL "$R/dashboards/catalog.yaml" | sed -nE 's/^ *- *Url: *([^ #]+).*/dashboards\/\1/p') cid/builtin/core/data/resources.yaml; do
      curl -fsSL "$R/$f" 2>/dev/null | awk -v src="$f" '
        /^dashboards:/ {d=1; next}

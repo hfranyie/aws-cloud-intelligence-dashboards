@@ -21,7 +21,7 @@ SKILL.md).
 Pattern:
 
 ```bash
-cid-cmd --profile "<profile>" --region_name "<region>" -y deploy --dashboard-id "<id>" [options]
+cid-cmd --profile "<profile>" --region_name "<region>" -y deploy --dashboard-id "<id>" --catalog "<catalog URL>" [options]
 ```
 
 Options and their allowed values or constraints:
@@ -75,7 +75,7 @@ set. Using default: ...`) does not apply to them. Supply the whole chain up fron
 dashboard (CUDOS, Cost Intelligence, KPI) the working set is (verified live):
 
 ```bash
-cid-cmd --region_name "<region>" -y deploy --dashboard-id "<id>" \
+cid-cmd --region_name "<region>" -y deploy --dashboard-id "<id>" --catalog "<catalog URL>" \
   --athena-database "<db>" \
   --athena-workgroup "<workgroup-with-a-result-location>" \
   --quicksight-datasource-id "<quicksight-athena-datasource-id>" \
@@ -232,7 +232,7 @@ parameters follow the pattern `--view-<view name with dashes>-<parameter with da
 Pattern:
 
 ```bash
-cid-cmd --profile "<profile>" --region_name "<region>" -y update [options]
+cid-cmd --profile "<profile>" --region_name "<region>" -y update --catalog "<catalog URL>" [options]
 ```
 
 - `--force`: lets the dashboard picker offer up-to-date dashboards when `--dashboard-id` is

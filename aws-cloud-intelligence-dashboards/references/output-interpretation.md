@@ -55,7 +55,7 @@ and bound the run with a timeout so the behavior is deterministic:
 
 ```bash
 # read-only status, hardened against the interactive-picker hang
-cid-cmd --region_name "<region>" -y status --dashboard-id "<id>" < /dev/null
+cid-cmd --region_name "<region>" -y status --dashboard-id "<id>" --catalog "<catalog URL>" < /dev/null
 # optionally wrap with a timeout (for example 180 seconds); status still makes real AWS calls
 ```
 
