@@ -167,6 +167,14 @@ it for you.
   failed deploy or update without explicit user confirmation, even to retry. `cid-cmd delete`
   also removes datasets and views, and a retry that deletes first can destroy resources that
   already existed. Stop, report the failure, and ask.
+- You **MUST NOT** choose between candidate resources on the user's behalf. When discovery
+  finds more than one plausible value for any deploy or update parameter (for example several
+  CUR 2.0 exports, Athena databases, CUR tables or views, workgroups, or QuickSight data
+  sources), stop before running anything. List every candidate with what you found about it.
+  Propose one, with your reason (for example "the deployed `kpi_dashboard` already uses
+  `cur2.cur2_view`"), and wait for the user to accept it or pick another. This applies even
+  when one candidate is clearly the best fit. Run the command only with the values the user
+  accepted.
 - You **MUST NOT** disable safety protections or delete production stacks without explicit
   user direction. When you cannot tell whether a resource is production, assume it is and ask.
 
@@ -259,6 +267,11 @@ cid-cmd --profile "<p>" --region_name "<r>" -y deploy --dashboard-id "<id>" \
   --quicksight-datasource-id "<quicksight-athena-datasource-id>" \
   --cur-table-name "<cur-table-or-view>"
 ```
+
+Discover each value first (see [deploy-parameters.md](references/deploy-parameters.md)). If any
+parameter has more than one candidate, follow the candidate rule in
+[Safety model](#safety-model-read-this-before-any-mutating-action): list, propose, and wait for
+the user's choice. Ask in the same message as the deploy confirmation, so the user answers once.
 
 For `cudos-v5`, `cost_intelligence_dashboard`, `kpi_dashboard`, and `focus-dashboard`, list
 the available tags, cost categories, and (CUR 2.0) `line_item_iam_principal` first, as

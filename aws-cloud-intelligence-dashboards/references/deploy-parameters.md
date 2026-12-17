@@ -82,7 +82,10 @@ cid-cmd --region_name "<region>" -y deploy --dashboard-id "<id>" --catalog "<cat
   --cur-table-name "<cur-table-or-view>"
 ```
 
-The parameters cid-cmd prompts for, in the order they surface, and how to discover each:
+The parameters cid-cmd prompts for, in the order they surface, and how to discover each. When
+discovery returns more than one plausible value for any of them, don't choose: list the
+candidates, propose one with your reason, and wait for the user (the candidate rule in the
+SKILL.md safety model).
 
 - `--athena-database`: list with `aws glue get-databases --query "DatabaseList[].Name"`. For
   CUR dashboards it is the CUR database (commonly `cid_cur`). For an `update` where the user
@@ -92,12 +95,12 @@ The parameters cid-cmd prompts for, in the order they surface, and how to discov
   `update` reuses existing datasets, so a different database does not repoint them; cid-cmd
   only writes its `cid_parameters` view there. If a dataset the dashboard needs is missing,
   cid-cmd creates it in that database, so stop and ask in that case.
-- `--athena-workgroup`: list with `aws athena list-work-groups`. **Pick one that already has a
-  result OutputLocation configured**; check with
+- `--athena-workgroup`: list with `aws athena list-work-groups`. **Only a workgroup that
+  already has a result OutputLocation configured qualifies**; check with
   `aws athena get-work-group --work-group "<wg>" --query "WorkGroup.Configuration.ResultConfiguration.OutputLocation"`.
   A workgroup with no result location (often `primary`) makes cid-cmd try to create one and
   then prompt for `athena-result-bucket`. CID deployments usually have a purpose-built `CID`
-  workgroup. Use it.
+  workgroup; propose it, and if more than one workgroup qualifies, let the user choose.
 - `--quicksight-datasource-id`: needed on a **fresh deploy** that must create datasets (an
   `update` of an existing dashboard whose datasets exist does not re-prompt for it). List with
   `aws quicksight list-data-sources --aws-account-id "<account-id>" --query "DataSources[?Type=='ATHENA'].[DataSourceId,Name]"`
