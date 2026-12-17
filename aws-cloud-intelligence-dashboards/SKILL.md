@@ -233,6 +233,13 @@ All read-only; no confirmation required.
   When an update is available, also report what the changelog says it needs (`--recursive`,
   `--force`, a minimum cid-cmd or Data Collection version). Fetching the changelog is
   read-only; see [update-changelog-check.md](references/update-changelog-check.md).
+- **Only CID dashboards, always with a time limit:** run `status --dashboard-id` only for CID
+  dashboard ids from [dashboard-catalog.md](references/dashboard-catalog.md).
+  `aws quicksight list-dashboards` also returns non-CID dashboards, and cid-cmd 4.4.21 can
+  loop forever on those, so skip them and list them as "not a CID dashboard". Run every
+  `status` with a time limit (for example `timeout 120 cid-cmd ...`; macOS has no `timeout`,
+  so use `perl -e 'alarm 120; exec @ARGV' cid-cmd ...`); if it runs out, report that
+  dashboard as "status unavailable" and continue with the rest.
 - **List deployed dashboards:** cid-cmd has no non-interactive list subcommand, so use
   QuickSight directly:
   `aws quicksight list-dashboards --aws-account-id "<acct>" [--profile "<p>" --region "<r>"]`
