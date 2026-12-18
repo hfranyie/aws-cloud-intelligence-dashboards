@@ -44,7 +44,7 @@ Run the dashboard listing in
 (step 1), and take the resource file on the line for the `dashboardId`. If the id isn't listed,
 the dashboard isn't in the default catalog (for example `shard` and `unit-cost-dashboard`,
 which are deployed with `--resources`). List the repo's `dashboards/` folders
-(`curl -fsSL "https://api.github.com/repos/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/contents/dashboards" | jq -r '.[].name'`)
+(`curl -fsSL "https://api.github.com/repos/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/contents/dashboards?ref=b5cc3805c58195bd9a2ab257f86fa76394f68f47" | jq -r '.[].name'`)
 and look in the one that matches the name.
 
 In the resource file, the `dashboards:` entry with that `dashboardId` says where the sheets
@@ -89,7 +89,7 @@ cid-cmd, so run this with the `python3` from the same environment as cid-cmd:
 
 ```bash
 cd "$(mktemp -d)"
-R="https://raw.githubusercontent.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/main"
+R="https://raw.githubusercontent.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/b5cc3805c58195bd9a2ab257f86fa76394f68f47"   # pinned commit, see "Pinned CID content" in SKILL.md
 RES="<resource file>"   # found above, e.g. dashboards/health-events/health-events.yaml
 ID="<dashboardId>"      # e.g. health-events-dashboard
 curl -fsSL "$R/$RES" -o resource.yaml

@@ -99,6 +99,18 @@ directory. Never fetch or write customer data through `retrieve_skill`.
   The pin is raised only by a reviewed change to this skill: when cid-cmd publishes a new
   release, a pull request bumps the pin and the version references, and the changelog and
   behavior notes are re-checked first.
+- **Pinned CID content.** Dashboard definitions, the dashboard catalog and the changelogs come
+  from the CID repository at the commit of the cid-cmd 4.4.21 release (tag `4.4.21`):
+  - commit: `b5cc3805c58195bd9a2ab257f86fa76394f68f47`
+  - `<catalog URL>`: `https://raw.githubusercontent.com/aws-solutions-library-samples/cloud-intelligence-dashboards-framework/b5cc3805c58195bd9a2ab257f86fa76394f68f47/dashboards/catalog.yaml`
+
+  You **MUST** pass `--catalog "<catalog URL>"` on **every** `cid-cmd` command (deploy, update, status, delete,
+  share, refresh, export, and the others), placed after the subcommand. Without it, cid-cmd
+  loads the catalog from the repository's `main` branch, which can change at any time. Every
+  changelog, YAML or catalog read in the references uses the same commit, never `main`. The
+  commit is bumped together with the cid-cmd pin, through the same reviewed change. A newer
+  dashboard version that exists only on `main` is therefore not offered until the pin is bumped:
+  if the user asks about it, say so and don't work around the pin.
 - **Locate `cid-cmd`; do NOT assume it is on PATH.** The console script may land in a
   directory that is not on `PATH`, most notably on macOS **python.org framework builds**,
   where it goes to `/Library/Frameworks/Python.framework/Versions/<X.Y>/bin/cid-cmd`. Before
@@ -114,7 +126,8 @@ directory. Never fetch or write customer data through `retrieve_skill`.
   `cid-cmd init-qs` can activate QuickSight Enterprise (mutating and billable; see
   [cid-cmd-subcommands.md](references/cid-cmd-subcommands.md)).
 - **Outbound HTTPS to `raw.githubusercontent.com`.** cid-cmd fetches its extended dashboard
-  catalog (CORA, TAO, Graviton, Health Events, and others) on every run. If that is blocked,
+  catalog (CORA, TAO, Graviton, Health Events, and others) on every run, from the pinned
+  `<catalog URL>`. If that is blocked,
   catalog dashboards fail with "unknown dashboard-id" even though cid-cmd works.
 
 ## Authentication
@@ -154,6 +167,14 @@ it for you.
   failed deploy or update without explicit user confirmation, even to retry. `cid-cmd delete`
   also removes datasets and views, and a retry that deletes first can destroy resources that
   already existed. Stop, report the failure, and ask.
+- You **MUST NOT** choose between candidate resources on the user's behalf. When discovery
+  finds more than one plausible value for any deploy or update parameter (for example several
+  CUR 2.0 exports, Athena databases, CUR tables or views, workgroups, or QuickSight data
+  sources), stop before running anything. List every candidate with what you found about it.
+  Propose one, with your reason (for example "the deployed `kpi_dashboard` already uses
+  `cur2.cur2_view`"), and wait for the user to accept it or pick another. This applies even
+  when one candidate is clearly the best fit. Run the command only with the values the user
+  accepted.
 - You **MUST NOT** disable safety protections or delete production stacks without explicit
   user direction. When you cannot tell whether a resource is production, assume it is and ask.
 
@@ -205,13 +226,20 @@ When you name, compare, or recommend dashboards, give each one's canonical id (f
 All read-only; no confirmation required.
 
 - **Overall status / credential check:**
-  `cid-cmd --profile "<p>" --region_name "<r>" -y status < /dev/null`
+  `cid-cmd --profile "<p>" --region_name "<r>" -y status --catalog "<catalog URL>" < /dev/null`
 - **Check a dashboard for updates:**
-  `cid-cmd --profile "<p>" --region_name "<r>" -y status --dashboard-id "<id>" < /dev/null`
+  `cid-cmd --profile "<p>" --region_name "<r>" -y status --dashboard-id "<id>" --catalog "<catalog URL>" < /dev/null`
   (the `< /dev/null` is REQUIRED; without it the command can hang on an interactive menu).
   When an update is available, also report what the changelog says it needs (`--recursive`,
   `--force`, a minimum cid-cmd or Data Collection version). Fetching the changelog is
   read-only; see [update-changelog-check.md](references/update-changelog-check.md).
+- **Only CID dashboards, always with a time limit:** run `status --dashboard-id` only for CID
+  dashboard ids from [dashboard-catalog.md](references/dashboard-catalog.md).
+  `aws quicksight list-dashboards` also returns non-CID dashboards, and cid-cmd 4.4.21 can
+  loop forever on those, so skip them and list them as "not a CID dashboard". Run every
+  `status` with a time limit (for example `timeout 120 cid-cmd ...`; macOS has no `timeout`,
+  so use `perl -e 'alarm 120; exec @ARGV' cid-cmd ...`); if it runs out, report that
+  dashboard as "status unavailable" and continue with the rest.
 - **List deployed dashboards:** cid-cmd has no non-interactive list subcommand, so use
   QuickSight directly:
   `aws quicksight list-dashboards --aws-account-id "<acct>" [--profile "<p>" --region "<r>"]`
@@ -240,11 +268,17 @@ chain up front, or cid-cmd aborts with `Please set parameter <X>`. For a CUR-bas
 
 ```bash
 cid-cmd --profile "<p>" --region_name "<r>" -y deploy --dashboard-id "<id>" \
+  --catalog "<catalog URL>" \
   --athena-database "<db>" \
   --athena-workgroup "<workgroup-with-a-result-location>" \
   --quicksight-datasource-id "<quicksight-athena-datasource-id>" \
   --cur-table-name "<cur-table-or-view>"
 ```
+
+Discover each value first (see [deploy-parameters.md](references/deploy-parameters.md)). If any
+parameter has more than one candidate, follow the candidate rule in
+[Safety model](#safety-model-read-this-before-any-mutating-action): list, propose, and wait for
+the user's choice. Ask in the same message as the deploy confirmation, so the user answers once.
 
 For `cudos-v5`, `cost_intelligence_dashboard`, `kpi_dashboard`, and `focus-dashboard`, list
 the available tags, cost categories, and (CUR 2.0) `line_item_iam_principal` first, as
@@ -263,7 +297,7 @@ until the Data Collection pipeline has run (see [Infrastructure via CloudFormati
 Mutating; confirm first.
 
 ```bash
-cid-cmd --profile "<p>" --region_name "<r>" -y update --dashboard-id "<id>" \
+cid-cmd --profile "<p>" --region_name "<r>" -y update --dashboard-id "<id>" --catalog "<catalog URL>" \
   --athena-database "<db>" --athena-workgroup "<workgroup-with-a-result-location>" [options]
 ```
 
@@ -306,7 +340,7 @@ the new data preparation experience deletes the dataset, and then recreating it 
 
    ```bash
    cid-cmd --profile "<p>" --region_name "<r>" -y update --recursive --on-drift override \
-     --dashboard-id "<id>" --athena-database "<db>" --athena-workgroup "<workgroup>" \
+     --dashboard-id "<id>" --catalog "<catalog URL>" --athena-database "<db>" --athena-workgroup "<workgroup>" \
      --timezone "<tz>" [--resource-tags "<names>"] [--force] [other chain params]
    ```
 
@@ -332,7 +366,8 @@ A recursive update of all dashboards. Follow [Recursive updates](#recursive-upda
 this command:
 
 ```bash
-cid-cmd --profile "<p>" --region_name "<r>" -y update --force --recursive --on-drift override --timezone "<tz>"
+cid-cmd --profile "<p>" --region_name "<r>" -y update --force --recursive --on-drift override \
+  --timezone "<tz>" --catalog "<catalog URL>"
 ```
 
 It repoints existing dashboards at the CUR 2.0 table. A CUR 2.0 data export must already exist
@@ -344,7 +379,8 @@ Afterwards, check that the dashboard datasets and views now read CUR 2.0.
 Mutating and **destructive/irreversible**; confirm first.
 
 ```bash
-cid-cmd --profile "<p>" --region_name "<r>" -y delete --dashboard-id "<id>" [--athena-database "<name>"]
+cid-cmd --profile "<p>" --region_name "<r>" -y delete --dashboard-id "<id>" --catalog "<catalog URL>" \
+  [--athena-database "<name>"]
 ```
 
 Deletes the dashboard and its unshared dependencies. Dashboards deployed via CloudFormation
@@ -362,7 +398,7 @@ non-interactively, it then fails on a prompt it cannot satisfy
 
 - You **MUST NOT** claim a share succeeded via automation.
 - Instead, instruct the user to share through the **QuickSight console**, or to run
-  `cid-cmd share` **interactively** in a real terminal. Share only with the principals the
+  `cid-cmd share --catalog "<catalog URL>"` **interactively** in a real terminal. Share only with the principals the
   user names (see Security Considerations).
 
 For reference, the `share` arguments are
@@ -509,6 +545,12 @@ gone. Also delete the Data Exports Source stack in the payer or source account.
   they are the CID team's own, they follow the public docs, and their URLs stay on "latest".
   Every create or update still requires the read-only template check (version, parameters,
   capabilities, and the IAM roles from `get-template-summary`) before the user confirms.
+- **Pinned CID content, same review.** The dashboard catalog, dashboard definitions and
+  changelogs are read from one commit (see "Pinned CID content" in Prerequisites), the commit of
+  the pinned cid-cmd release, never from `main`. What the agent reads and what cid-cmd deploys
+  therefore come from the same reviewed point, and an upstream change reaches users only through
+  a reviewed pin bump. The one exception is the Quick Agent catalog: cid-cmd 4.4.21 has no option
+  to pin it (see [cid-cmd-subcommands.md](references/cid-cmd-subcommands.md#quick-agents)).
 - **Protect cost data at rest and in transit.** CUR, FOCUS, and Athena query results contain
   account ids, resource ids, and spend. Keep those S3 buckets encrypted (SSE-S3 or SSE-KMS;
   pass KMS key ARNs via `DataBucketsKmsKeysArns` when buckets use KMS) with S3 Block Public
